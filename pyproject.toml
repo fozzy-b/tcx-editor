@@ -1,0 +1,13 @@
+[project]
+name = "tcx_editor"
+version = "0.0.1"
+authors = ["Andrew"]
+description = "A package for editing tcx files"
+readme = "README.md"
+requires-python = ">=3.6"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+license = "MIT"
+license-file = "LICENSE"

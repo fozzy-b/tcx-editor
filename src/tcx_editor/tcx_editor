@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""
+@brief TCX Editor executable
+@author Andrew
+@date 02/16/2026
+"""
+
+import logging
+import sys
+
+from gps_route import GPSRoute, Mode
+from tcxreader.tcxreader import TCXReader
+
+from cli import parse_args
+from file_managers import parse_gpx, parse_tcx
+from tcx_adjuster import fit_trackpoints_to_route
+from tcx_exporter import export_tcx
+
+_logger = logging.getLogger(__name__)
+
+
+if __name__ == "__main__":
+    argv = sys.argv[1:]
+    args = parse_args(argv)
+
+    # Set mode to fit for now, eventually use args and default to snap if neither snap or fit arg provided
+    mode = Mode.FIT  # if args.fit else Mode.SNAP
+    if args.snap:
+        _logger.warning("Snap mode not implemented yet, defaulting to fit mode")
+
+    tcx_reader = TCXReader()
+
+    # Get target gps route from gpx data and user arguments
+    gpx = parse_gpx(args.gpx)
+    route = GPSRoute(gpx, mode, args.create_loop, args.switch_direction, args.num_loops)
+
+    # Get TCX data from tcx file
+    tcx = parse_tcx(
+        tcx_reader, args.tcx, args.include_missing_gps if mode == Mode.FIT else False
+    )
+
+    if mode == Mode.FIT:
+        # Fit TCX trackpoints to the target route
+        fit_trackpoints_to_route(route, tcx, args.use_tcx_elevation)
+
+    # TODO: Smooth trackpoints along route? (to fix spikes in speed from inaccurate gps data in original tcx)
+
+    # TODO: In snap mode optimize for new tcx point position based on neighboring points (instead of just nearest point on route)
+    # Maybe consider using OSRM (https://project-osrm.org/docs/v5.22.0/api/?language=Python#match-service), though this is overkill if we have a gpx route
+
+    export_tcx(tcx, args.output_filepath)  # , args.virtual)
